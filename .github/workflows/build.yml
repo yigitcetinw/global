@@ -1,25 +1,20 @@
-name: Build
-on: [push, workflow_dispatch]
+name: Build ESP dylib
+
+on:
+  push:
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      
-      - name: Install Theos
-        run: |
-          brew install ldid xz
-          git clone --recursive https://github.com/theos/theos.git $HOME/theos
-          
-      - name: Build
-        run: |
-          export THEOS=$HOME/theos
-          make clean
-          make package FINALPACKAGE=1
-          
-      - name: Upload ZIP
-        uses: actions/upload-artifact@v4
+
+      - name: Derle
+        run: make
+
+      - uses: actions/upload-artifact@v4
         with:
-          name: Cikti
-          path: packages/
+          name: ESP-Dylib
+          path: build/ESP.dylib
+          if-no-files-found: error
