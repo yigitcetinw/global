@@ -1,45 +1,17 @@
-NAME     = ESP
-BUILD    = build
-SDK_PATH = $(shell xcrun --sdk iphoneos --show-sdk-path)
-CXX      = $(shell xcrun --sdk iphoneos -f clang++)
+ARCHS = arm64
+DEBUG = 0
+FINALPACKAGE = 1
+FOR_RELEASE = 1
 
-# Kaynak dosyaları bul
-ESP_SRC   = $(wildcard ESP/*.mm ESP/*.cpp)
-IMGUI_SRC = $(wildcard ESP/imgui/*.cpp ESP/imgui/*.mm ESP/imgui/backends/*.cpp ESP/imgui/backends/*.mm)
-SDK_SRC   = $(wildcard SDK/*.cpp)
-SOURCES   = $(ESP_SRC) $(IMGUI_SRC) $(SDK_SRC)
+include $(THEOS)/makefiles/common.mk
 
-# Object dosyalarını oluştur (build/obj/ altında)
-OBJ_DIR = $(BUILD)/obj
-OBJECTS = $(patsubst %.mm,$(OBJ_DIR)/%.o,$(patsubst %.cpp,$(OBJ_DIR)/%.o,$(SOURCES)))
+TWEAK_NAME = SDK-IMGTEST
 
-INCS     = -IESP -IESP/imgui -IESP/imgui/backends -ISDK
-CXXFLAGS = -arch arm64 -isysroot $(SDK_PATH) -miphoneos-version-min=14.0 \
-           -std=gnu++17 -fobjc-arc -w $(INCS) -DNDEBUG -fno-exceptions -fno-rtti
+$(TWEAK_NAME)_FRAMEWORKS = IOKit UIKit Foundation Security QuartzCore CoreGraphics CoreText AVFoundation Accelerate GLKit SystemConfiguration GameController Metal MetalKit
 
-LDFLAGS  = -dynamiclib -install_name @executable_path/$(NAME).dylib \
-           -framework Foundation -framework UIKit -framework Metal \
-           -framework MetalKit -framework QuartzCore -framework CoreGraphics \
-           -framework AVFoundation -framework IOKit -framework Security \
-           -framework CoreText -framework Accelerate -framework GLKit \
-           -framework SystemConfiguration -framework GameController
+$(TWEAK_NAME)_CCFLAGS = -w -std=gnu++17 -fno-rtti -fno-exceptions -DNDEBUG -Wno-module-import-in-extern-c
+$(TWEAK_NAME)_CFLAGS = -w -fobjc-arc -Wno-deprecated-declarations -Wno-unused-variable -Wno-unused-value
 
-all: $(BUILD)/$(NAME).dylib
+$(TWEAK_NAME)_FILES = $(wildcard ESP/*.mm) $(wildcard ESP/*.cpp) $(wildcard ESP/imgui/*.mm) $(wildcard ESP/imgui/*.cpp) $(wildcard SDK/*.cpp)
 
-# Dylib'i object dosyalarından oluştur
-$(BUILD)/$(NAME).dylib: $(OBJECTS)
-	mkdir -p $(BUILD)
-	$(CXX) $(LDFLAGS) $(OBJECTS) -o $@
-	codesign -f -s - $@
-
-# Her bir .mm ve .cpp dosyası için ayrı derleme kuralı
-$(OBJ_DIR)/%.o: %.mm
-	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) -c $< -o $@
-
-$(OBJ_DIR)/%.o: %.cpp
-	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) -c $< -o $@
-
-clean:
-	rm -rf $(BUILD)
+include $(THEOS_MAKE_PATH)/tweak.mk
