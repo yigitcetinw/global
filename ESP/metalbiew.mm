@@ -1154,7 +1154,7 @@ static bool IsPlayerInvincibleState(ASTExtraPlayerCharacter * Player) {
       ImGui::SetNextWindowSize(ImVec2(menuWidth, menuHeight), ImGuiCond_Once);
 
       if (MenDeal == true) {
-        if (ImGui::Begin("SAQER - TEST")) {
+        if (ImGui::Begin("S2G")) {
           if (ImGui::BeginTabBar("##menutabs")) {
             if (ImGui::BeginTabItem("VISUAL")) {
               ImGui::BeginChild("##visualchild", ImVec2(0.0f, 0.0f), false, ImGuiWindowFlags_AlwaysVerticalScrollbar);
