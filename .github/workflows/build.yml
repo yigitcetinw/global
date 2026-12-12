@@ -1,20 +1,38 @@
-name: Build ESP dylib
+name: Build Theos ESP
 
 on:
   push:
-  workflow_dispatch:
+    branches: [ main, master ]
+  workflow_dispatch: 
 
 jobs:
   build:
     runs-on: macos-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Repo
+        uses: actions/checkout@v4
 
-      - name: Derle
-        run: make
+      - name: Install Dependencies
+        run: |
+          brew install ldid xz
 
-      - uses: actions/upload-artifact@v4
+      - name: Setup Theos
+        run: |
+          export THEOS=~/theos
+          git clone --recursive https://github.com/theos/theos.git $THEOS
+          echo "THEOS=$THEOS" >> $GITHUB_ENV
+
+      - name: Build Tweak
+        run: |
+          make clean
+          make package FINALPACKAGE=1
+        env:
+          THEOS: ${{ env.THEOS }}
+
+      - name: Upload Package
+        uses: actions/upload-artifact@v4
         with:
-          name: ESP-Dylib
-          path: build/ESP.dylib
+          name: ESP-Tweak-Output
+          path: packages/
           if-no-files-found: error
