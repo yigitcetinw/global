@@ -3,20 +3,20 @@ BUILD    = build
 SDK_PATH = $(shell xcrun --sdk iphoneos --show-sdk-path)
 CXX      = $(shell xcrun --sdk iphoneos -f clang++)
 
-# ESP ve SDK klasörlerindeki tüm kaynak dosyaları otomatik bul
+# Kaynak dosyaları bul
 ESP_SRC   = $(wildcard ESP/*.mm ESP/*.cpp)
 IMGUI_SRC = $(wildcard ESP/imgui/*.cpp ESP/imgui/*.mm ESP/imgui/backends/*.cpp ESP/imgui/backends/*.mm)
 SDK_SRC   = $(wildcard SDK/*.cpp)
+SOURCES   = $(ESP_SRC) $(IMGUI_SRC) $(SDK_SRC)
 
-SOURCES  = $(ESP_SRC) $(IMGUI_SRC) $(SDK_SRC)
+# Object dosyalarını oluştur (build/obj/ altında)
+OBJ_DIR = $(BUILD)/obj
+OBJECTS = $(patsubst %.mm,$(OBJ_DIR)/%.o,$(patsubst %.cpp,$(OBJ_DIR)/%.o,$(SOURCES)))
 
-# Klasör yolları (Header aramaları için)
 INCS     = -IESP -IESP/imgui -IESP/imgui/backends -ISDK
-
 CXXFLAGS = -arch arm64 -isysroot $(SDK_PATH) -miphoneos-version-min=14.0 \
-           -std=gnu++17 -fobjc-arc -O2 -w $(INCS) -DNDEBUG -fno-exceptions -fno-rtti
+           -std=gnu++17 -fobjc-arc -w $(INCS) -DNDEBUG -fno-exceptions -fno-rtti
 
-# Bağlanacak Kütüphaneler
 LDFLAGS  = -dynamiclib -install_name @executable_path/$(NAME).dylib \
            -framework Foundation -framework UIKit -framework Metal \
            -framework MetalKit -framework QuartzCore -framework CoreGraphics \
@@ -26,10 +26,20 @@ LDFLAGS  = -dynamiclib -install_name @executable_path/$(NAME).dylib \
 
 all: $(BUILD)/$(NAME).dylib
 
-$(BUILD)/$(NAME).dylib: $(SOURCES)
+# Dylib'i object dosyalarından oluştur
+$(BUILD)/$(NAME).dylib: $(OBJECTS)
 	mkdir -p $(BUILD)
-	$(CXX) $(CXXFLAGS) $(LDFLAGS) $(SOURCES) -o $@
+	$(CXX) $(LDFLAGS) $(OBJECTS) -o $@
 	codesign -f -s - $@
+
+# Her bir .mm ve .cpp dosyası için ayrı derleme kuralı
+$(OBJ_DIR)/%.o: %.mm
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/%.o: %.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 clean:
 	rm -rf $(BUILD)
