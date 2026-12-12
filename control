@@ -1,0 +1,9 @@
+Package: com.saqer.esp
+Name: SAQER ESP
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: PUBG Mobile ESP Tweak
+Maintainer: yigitcetinw
+Author: yigitcetinw
+Section: Tweaks
+Depends: mobilesubstrate
