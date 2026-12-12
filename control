@@ -1,9 +1,9 @@
-Package: my
-Name: Safe Hack
-Depends: firmware (>= 5.0), mobilesubstrate
-Version: 3.4
+Package: com.saqer.esp
+Name: SAQER ESP
+Version: 1.0.0
 Architecture: iphoneos-arm
-Description: EL PABLO
-Maintainer: B69
-Author: Bro
+Description: ESP Tweak
+Maintainer: Saqer
+Author: Saqer
 Section: Tweaks
+Depends: mobilesubstrate
