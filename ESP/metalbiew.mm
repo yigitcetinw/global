@@ -1156,7 +1156,7 @@ static bool IsPlayerInvincibleState(ASTExtraPlayerCharacter * Player) {
       if (MenDeal == true) {
         if (ImGui::Begin("S2G")) {
           if (ImGui::BeginTabBar("##menutabs")) {
-            if (ImGui::BeginTabItem("VISUAL")) {
+            if (ImGui::BeginTabItem("Visual")) {
               ImGui::BeginChild("##visualchild", ImVec2(0.0f, 0.0f), false, ImGuiWindowFlags_AlwaysVerticalScrollbar);
               ImGui::Columns(3, "##visualgrid", false);
               ImGui::Checkbox("Line", &Config.ESPMenu.Line);
@@ -1219,6 +1219,73 @@ static bool IsPlayerInvincibleState(ASTExtraPlayerCharacter * Player) {
               RenderItemToggleGroup("Scopes", ItemGroup::Scope);
               RenderItemToggleGroup("Throwable Items", ItemGroup::Throwables);
               ImGui::EndChild();
+              ImGui::EndTabItem();
+            }
+            if (ImGui::BeginTabItem("Settings")) {
+              if (ImGui::Button("Reset Guest"))
+{
+    ImGui::OpenPopup("Wait Message");
+    
+    dispatch_after
+    (
+        dispatch_time
+        (
+            DISPATCH_TIME_NOW,
+            5 * NSEC_PER_SEC
+        ),
+        dispatch_get_main_queue(),
+        ^{
+            ImGui::CloseCurrentPopup();
+        }
+    );
+
+    if (ImGui::BeginPopupModal("Wait Message", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+    {
+        ImGui::Text("Reset Guest 5 seconds");
+        ImGui::EndPopup();
+    }
+
+    NSArray *paths = NSSearchPathForDirectoriesInDomains(NSLibraryDirectory, NSUserDomainMask, YES);
+    NSString *documentsDirectory = [paths objectAtIndex:0];
+    NSString *preferencesDirectory = [documentsDirectory stringByAppendingPathComponent:@"Preferences"];
+    
+    NSFileManager *fileManager = [NSFileManager defaultManager];
+    NSError *error;
+    
+    if (![fileManager fileExistsAtPath:preferencesDirectory])
+    {
+        [fileManager createDirectoryAtPath:preferencesDirectory withIntermediateDirectories:NO attributes:nil error:&error];
+        if (error)
+        {
+            NSLog(@"Error creating directory: %@", error.localizedDescription);
+            return;
+        }
+    }
+    
+    NSString *bundleIdentifier = [[NSBundle mainBundle] bundleIdentifier];
+    NSUUID *uuid = [NSUUID UUID];
+    NSString *uuidString = [uuid UUIDString];
+    
+    NSString *plistPath = [preferencesDirectory stringByAppendingPathComponent:[NSString stringWithFormat:@"%@.plist", bundleIdentifier]];
+    NSString *loginResultPath = [preferencesDirectory stringByAppendingPathComponent:@"loginResult.plist"];
+    
+    [fileManager removeItemAtPath:plistPath error:nil];
+    [fileManager removeItemAtPath:loginResultPath error:nil];
+    
+    NSMutableDictionary *preferencesDict = [[NSMutableDictionary alloc] init];
+    [preferencesDict setObject:uuidString forKey:@"com.tencent.imsdk.gid.1320"];
+    NSString *UDIDss = [NSString stringWithFormat:@"{%@}", uuidString];
+    [preferencesDict setObject:UDIDss forKey:@"Engine/Privacy/AnonymousID"];
+    [preferencesDict setObject:uuidString forKey:@"kLinkSessionUUID"];
+    [preferencesDict setObject:uuidString forKey:@"kUniqueSessionUUID"];
+    
+    NSString *cacheDir = [preferencesDirectory stringByAppendingString:@"/"];
+    NSString *plistFileName = [NSString stringWithFormat:@"%@.plist", bundleIdentifier];
+    NSString *filePath = [cacheDir stringByAppendingPathComponent:plistFileName];
+    
+    [preferencesDict writeToFile:filePath atomically:YES];
+}
+
               ImGui::EndTabItem();
             }
 
