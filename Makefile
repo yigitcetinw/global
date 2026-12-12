@@ -1,20 +1,35 @@
-ARCHS = arm64
-DEBUG = 0
-FINALPACKAGE = 1
-FOR_RELEASE = 1
+NAME     = ESP
+BUILD    = build
+SDK_PATH = $(shell xcrun --sdk iphoneos --show-sdk-path)
+CXX      = $(shell xcrun --sdk iphoneos -f clang++)
 
-include $(THEOS)/makefiles/common.mk
-TWEAK_NAME = SDK-IMGTEST
+# ESP ve SDK klasörlerindeki tüm kaynak dosyaları otomatik bul
+ESP_SRC   = $(wildcard ESP/*.mm ESP/*.cpp)
+IMGUI_SRC = $(wildcard ESP/imgui/*.cpp ESP/imgui/*.mm ESP/imgui/backends/*.cpp ESP/imgui/backends/*.mm)
+SDK_SRC   = $(wildcard SDK/*.cpp)
 
+SOURCES  = $(ESP_SRC) $(IMGUI_SRC) $(SDK_SRC)
 
+# Klasör yolları (Header aramaları için)
+INCS     = -IESP -IESP/imgui -IESP/imgui/backends -ISDK
 
-$(TWEAK_NAME)_FRAMEWORKS = IOKit  UIKit Foundation Security QuartzCore CoreGraphics CoreText  AVFoundation Accelerate GLKit SystemConfiguration GameController
+CXXFLAGS = -arch arm64 -isysroot $(SDK_PATH) -miphoneos-version-min=14.0 \
+           -std=gnu++17 -fobjc-arc -O2 -w $(INCS) -DNDEBUG -fno-exceptions -fno-rtti
 
-$(TWEAK_NAME)_CCFLAGS = -w -std=gnu++14 -fno-rtti -fno-exceptions -DNDEBUG -Wno-module-import-in-extern-c
-$(TWEAK_NAME)_CFLAGS = -w -fobjc-arc -Wno-deprecated-declarations -Wno-unused-variable -Wno-unused-value
+# Bağlanacak Kütüphaneler
+LDFLAGS  = -dynamiclib -install_name @executable_path/$(NAME).dylib \
+           -framework Foundation -framework UIKit -framework Metal \
+           -framework MetalKit -framework QuartzCore -framework CoreGraphics \
+           -framework AVFoundation -framework IOKit -framework Security \
+           -framework CoreText -framework Accelerate -framework GLKit \
+           -framework SystemConfiguration -framework GameController
 
+all: $(BUILD)/$(NAME).dylib
 
-$(TWEAK_NAME)_FILES = $(wildcard ESP/*.mm) $(wildcard ESP/*.cpp) $(wildcard ESP/imgui/*.mm) $(wildcard ESP/imgui/*.cpp) $(wildcard SDK/PUBGM_SAQER_Basic.cpp) $(wildcard SDK/PUBGM_SAQER_Basic_functions.cpp) $(wildcard SDK/PUBGM_SAQER_CoreUObject_functions.cpp) $(wildcard SDK/PUBGM_SAQER_Engine_functions.cpp) $(wildcard SDK/PUBGM_SAQER_ShadowTrackerExtra_functions.cpp)  $(wildcard SDK/PUBGM_SAQER_Client_functions.cpp)  $(wildcard SDK/PUBGM_SAQER_Gameplay_functions.cpp)
+$(BUILD)/$(NAME).dylib: $(SOURCES)
+	mkdir -p $(BUILD)
+	$(CXX) $(CXXFLAGS) $(LDFLAGS) $(SOURCES) -o $@
+	codesign -f -s - $@
 
-include $(THEOS_MAKE_PATH)/tweak.mk
-
+clean:
+	rm -rf $(BUILD)
