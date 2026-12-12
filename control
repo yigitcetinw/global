@@ -1,9 +1,0 @@
-Package: com.saqer.esp
-Name: SAQER ESP
-Version: 1.0.0
-Architecture: iphoneos-arm
-Description: ESP Tweak
-Maintainer: Saqer
-Author: Saqer
-Section: Tweaks
-Depends: mobilesubstrate
