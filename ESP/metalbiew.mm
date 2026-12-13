@@ -1223,28 +1223,7 @@ static bool IsPlayerInvincibleState(ASTExtraPlayerCharacter * Player) {
             }
             if (ImGui::BeginTabItem("Settings")) {
               if (ImGui::Button("Reset Guest"))
-{
-    ImGui::OpenPopup("Wait Message");
-    
-    dispatch_after
-    (
-        dispatch_time
-        (
-            DISPATCH_TIME_NOW,
-            5 * NSEC_PER_SEC
-        ),
-        dispatch_get_main_queue(),
-        ^{
-            ImGui::CloseCurrentPopup();
-        }
-    );
-
-    if (ImGui::BeginPopupModal("Wait Message", NULL, ImGuiWindowFlags_AlwaysAutoResize))
-    {
-        ImGui::Text("Reset Guest 5 seconds");
-        ImGui::EndPopup();
-    }
-
+              {
     NSArray *paths = NSSearchPathForDirectoriesInDomains(NSLibraryDirectory, NSUserDomainMask, YES);
     NSString *documentsDirectory = [paths objectAtIndex:0];
     NSString *preferencesDirectory = [documentsDirectory stringByAppendingPathComponent:@"Preferences"];
