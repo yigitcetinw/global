@@ -25,8 +25,8 @@ using namespace SDK;
 NSString * bundle;
 uint64_t GUObjectArray;
 uint64_t GNameFun;
-#define gName 0x105487f70
-#define gObject 0x10aeea7e8
+#define gName 0x1054E7864
+#define gObject 0x10AEE2368
 
 static UIWindow * GetActiveOverlayWindow() {
   UIWindow * Window = nil;
